@@ -50,7 +50,7 @@ Mod 的编译还需要 Paper API。Maven 的 `provided` 依赖不会自动传递
 
 `MCDungeonAPI` 和 `paper-api` 都使用 `provided`，因为运行时它们由 MCDungeon 插件和 Paper 服务端提供，不应被 Mod 再次打包进 JAR。
 
-## 编写 Mod
+## 编写你的第一个Mod
 
 实现 `plugin.xiguananshan.mCDungeon.api.Mod`：
 
@@ -73,20 +73,12 @@ public final class MyMod implements Mod {
 
     @Override
     public void onLoad(IToolClass toolClass) {
-        toolClass.registerBukkitEventListener(new JoinListener());
+        System.out.println("My first mod loaded.");
     }
 
     @Override
     public void onUnload() {
-    }
-
-    public static final class JoinListener implements Listener {
-
-        @EventHandler
-        public void onJoin(PlayerJoinEvent event) {
-            Player player = event.getPlayer();
-            player.sendMessage("我的 Mod 已加载");
-        }
+         System.out.println("My first mod unloaded.");
     }
 }
 ```
@@ -117,3 +109,51 @@ plugins/MCDungeon/mods/
 - Mod 的 `getName()` 必须唯一，否则加载时会被判定为名称冲突。
 - 一个 JAR 中可以包含多个 Mod 实现类，但推荐一个 Mod 一个实现类。
 - 重新加载/卸载 Mod 时，MCDungeon 会调用 `onUnload()` 并关闭 Mod 的类加载器。
+## Mod编写基础教程
+
+
+## 编写你的第一个MCD物品
+
+如果你想要向MCD中添加你的第一个物品，你可以调用IToolClass接口中的registerItemPool方法和registerShopPool方法
+
+```java
+package org.example;
+
+import net.kyori.adventure.text.Component;
+import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import plugin.xiguananshan.mCDungeon.api.IToolClass;
+import plugin.xiguananshan.mCDungeon.api.Mod;
+
+
+public class Main implements Mod {
+
+    @Override
+    public String getName() {
+        return "test";
+    }
+
+    @Override
+    public void onLoad(IToolClass iToolClass) {
+        ItemStack stack = new ItemStack(Material.PAPER);
+        ItemMeta meta = stack.getItemMeta();
+        assert meta != null;
+        meta.displayName(Component.text("test item for mod"));
+        stack.setItemMeta(meta);
+        //向MCD的物品池中注册一个物品，刷新概率为95%
+        iToolClass.registerItemPool(stack,0.95f);
+        //向MCD的商店池中注册一个物品，价格为10铁锭1金锭
+        iToolClass.registerShopPool(stack,10,1);
+        System.out.println("Mod Load");
+
+    }
+    @Override
+    public void onUnload() {
+        System.out.println("Mod unLoad");
+    }
+}
+
+```
+
+注册之后，你就可以在MCD刷新的箱子中找到你的物品
