@@ -155,5 +155,72 @@ public class Main implements Mod {
 }
 
 ```
-
 注册之后，你就可以在MCD刷新的箱子中找到你的物品
+## 编写你的第一个MCDBoss
+
+如果你想要向MCD中添加Boss，你先要新建一个类，并让这个类继承于MCDAPI提供的Boss抽象类
+
+```java
+package org.example.boss;
+
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Zombie;
+import org.example.Main;
+import plugin.xiguananshan.mCDungeon.api.Dungeon;
+import plugin.xiguananshan.mCDungeon.api.boss.Boss;
+import plugin.xiguananshan.mCDungeon.api.boss.BossContext;
+import plugin.xiguananshan.mCDungeon.api.boss.BossMeta;
+import plugin.xiguananshan.mCDungeon.api.boss.BossSkillRegister;
+
+
+public class TestBoss extends Boss {
+
+    @Override
+    public String getName() {
+        return "My First Boss";
+    }
+
+    @Override
+    public BossMeta getMeta() {
+        //生成一只僵尸作为boss
+        Zombie zombie = center.getWorld().spawn(center, Zombie.class);
+        return BossMeta.builder(zombie) // 将僵尸传入Builder进行BossMeta的构建
+                .health(12000) // 将boss的血量设置为12000血
+                .minSkillTicks(200) // 将boss的最小技能释放间隔设置为200ticks
+                .maxSkillTicks(400) // 将boss的最大技能释放间隔设置为400ticks
+                .canSpawn(Dungeon.BRICK) // 可以在Brick地图中生成
+                .canSpawn(Dungeon.SAND) // 可以在Sand地图中生成
+                .build();  //构造BossMeta并返回
+    }
+    //boss注册技能时被调用
+    @Override
+    public void onSkillRegister(BossContext context, BossSkillRegister register) {
+        register.registerSkill("Spawn"); //向Boss注册Spawn技能
+        super.onSkillRegister(context, register);
+    }
+    //boss技能被触发的时候每刻调用
+    @Override
+    public void onSkillTicks(BossContext context, int ticks, String skill) {
+        if(skill.equals("Spawn")){
+            // 判断触发的是Spawn
+            //通过Boss上下文来获取Boss的Entity的对象
+            LivingEntity entity = context.getBossEntity();
+            //每秒生成一直僵尸，并且将僵尸标记为MCD怪物，血量设置为400
+            if(ticks%20==0){
+                Zombie zombie = entity.getWorld().spawn(entity.getLocation(), Zombie.class);
+                Main.iToolClass.tagMCDungeonEntity(zombie,400);
+            }
+            if(ticks>=60){
+                is_in_skill = false; //当持续ticks>=60s的时候退出，技能结束后务必调用
+            }
+        }
+
+        super.onSkillTicks(context, ticks, skill);
+    }
+}
+```
+写完后在主类注册这个Boss
+```java
+iToolClass.registerBoss(new TestBoss());
+```
+之后你就可以在MCD中看到这个boss了
