@@ -6,7 +6,7 @@ MCDungeon 的 Mod API，用于开发和加载 MCDungeon Paper 插件的 Mod。
 
 ### JitPack（推荐）
 
-JitPack 会根据本仓库的 `1.0.0` 标签构建 API。
+JitPack 会根据本仓库的 `1.1.0` 标签构建 API。
 
 ```xml
 <repositories>
@@ -19,7 +19,7 @@ JitPack 会根据本仓库的 `1.0.0` 标签构建 API。
 <dependency>
     <groupId>com.github.Xiguananshan</groupId>
     <artifactId>MCDungeonAPI</artifactId>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
     <scope>provided</scope>
 </dependency>
 ```
